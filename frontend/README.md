@@ -30,17 +30,27 @@ Both modes implement the same functions (`src/api/real.js` and `src/api/mock.js`
 | `/cart` | Cart | Yes |
 | `/checkout` | Shipping details and place order | Yes |
 | `/orders` | Order history and cancel | Yes |
-| `/login` | Sign in / create account | No |
+| `/login` | Sign in | No |
+| `/register` | Create account | No |
+| `/account` | Profile: name, phone, avatar | Yes |
+| `/tutorials`, `/tutorials/:slug` | Published tutorials | No |
+| `/admin/products` (+ `/new`, `/:id/edit`) | Manage products | Admin |
+| `/admin/orders` | Every user's orders: filter by status, mark shipped / delivered, cancel (paid orders are refunded) | Admin |
+| `/admin/tutorials` (+ `/new`, `/:id/edit`) | Manage tutorials, drafts included; publish / unpublish | Admin |
+
+Admin tutorial pages need the real backend; in mock mode they show a notice.
 
 ## API the real mode expects (through the gateway)
 
 | Used for | Request |
 |---|---|
-| Login / register | `POST /users/login` -> `{ token, user? }`, `POST /users/register`, `GET /users/me` |
+| Login / register / profile | `POST /users/login` -> `{ token, user? }`, `POST /users/register`, `GET /users/me`, `PATCH /users/me {fullName, phone, avatarUrl}` |
 | Products | `GET /products?search=&category=`, `GET /products/:id` (fields: `id, name, price, stock, category, description?, imageUrl?, rating?`) |
 | Tutorials | `GET /tutorials/product/:productId` |
 | Cart | `GET /cart`, `POST /cart/items {productId, quantity}`, `PATCH /cart/items/:itemId {quantity}`, `DELETE /cart/items/:itemId` |
 | Orders | `POST /orders {shippingName, shippingPhone, shippingAddress}`, `GET /orders`, `PATCH /orders/:id/cancel` |
+| Order admin | `GET /orders/all?status=&page=&limit=`, `PATCH /orders/:id/status {status: SHIPPED \| DELIVERED}` |
+| Tutorial admin | `GET /tutorials/admin/all?status=all\|published\|draft`, `GET /tutorials/admin/:id`, `POST /tutorials`, `PATCH /tutorials/:id`, `DELETE /tutorials/:id` |
 
 List endpoints may return an array, `{ items }` or `{ data }`. If your product-service uses other query names than `search` / `category`, change `listProducts` in `src/api/real.js`.
 
@@ -55,8 +65,9 @@ src/
 ├── main.jsx  App.jsx  styles.css
 ├── api/        real.js  mock.js  index.js  token.js
 ├── context/    AuthContext.jsx  CartContext.jsx
-├── components/ Header  ProductCard  ProductImage  AddToCartButton
-├── pages/      Home  ProductDetail  Cart  Checkout  Orders  Login
+├── components/ Header  AdminNav  ProductCard  ProductImage  AddToCartButton  AdminProductForm  …
+├── pages/      Home  ProductDetail  Cart  Checkout  Orders  Login  Profile
+│               Tutorials  TutorialDetail  AdminProducts  AdminOrders  AdminTutorials  AdminTutorialForm
 └── utils/      format.js
 ```
 

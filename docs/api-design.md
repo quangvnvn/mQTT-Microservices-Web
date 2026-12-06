@@ -366,6 +366,8 @@ Bài hướng dẫn kỹ thuật IoT, có thể gắn với một sản phẩm. 
 | GET | `/api/tutorials/product/:productId` | Public | Bài hướng dẫn của một sản phẩm |
 | GET | `/api/tutorials/slug/:slug` | Public | Theo slug |
 | GET | `/api/tutorials/:id` | Public | Theo id |
+| GET | `/api/tutorials/admin/all` | Admin | Mọi bài, **kể cả bản nháp**. Query như danh sách, thêm `status` = `all` (mặc định) / `published` / `draft` |
+| GET | `/api/tutorials/admin/:id` | Admin | Theo id, kể cả bản nháp (dùng cho trang sửa) |
 | POST | `/api/tutorials` | Admin | Tạo |
 | PATCH | `/api/tutorials/:id` | Admin | Sửa một phần |
 | DELETE | `/api/tutorials/:id` | Admin | Xóa (`204`) |
@@ -425,6 +427,6 @@ Danh sách này phản ánh đúng code hiện tại, để báo cáo và các b
 4. ~~Hủy đơn đã thanh toán chưa hoàn tiền~~ — đã sửa: order-service gọi `/internal/payments/:id/refund`.
 5. ~~Tồn kho không bị trừ khi đặt hàng~~ — đã sửa: product-service có `/internal/products/stock/reserve` và `/release`.
 6. ~~`POST /api/payments` mở công khai qua gateway~~ — gateway đã chặn (`403 PAYMENT_CREATION_FORBIDDEN`); lời gọi nội bộ khác dùng `INTERNAL_API_KEY`.
-7. **Chưa có API admin để xem bài hướng dẫn chưa xuất bản** (các GET chỉ trả bài đã xuất bản).
+7. ~~Chưa có API admin để xem bài hướng dẫn chưa xuất bản~~ — đã thêm `GET /api/tutorials/admin/all` và `/admin/:id`.
 8. ~~Trạng thái `SHIPPED` và `DELIVERED` chưa có API~~ — đã thêm `PATCH /api/orders/:id/status` (Admin).
 9. **Chưa có `/api/v1`:** API chưa đánh phiên bản. Chưa có tài liệu OpenAPI, nên bổ sung để dùng với Swagger UI và Postman.

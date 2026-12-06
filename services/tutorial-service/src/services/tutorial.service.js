@@ -1,9 +1,12 @@
 const { AppError } = require('../lib/errors');
 
 function createTutorialService({ prisma }) {
-  async function listTutorials(filters) {
+  // status: 'published' (public pages), 'draft' or 'all' (admin pages only)
+  async function listTutorials(filters, { status = 'published' } = {}) {
     const { page, limit, search, productId, category, difficulty, sortBy, sortOrder } = filters;
-    const where = { isPublished: true };
+    const where = {};
+    if (status === 'published') where.isPublished = true;
+    if (status === 'draft') where.isPublished = false;
 
     if (search) {
       where.OR = [
@@ -38,6 +41,17 @@ function createTutorialService({ prisma }) {
     return tutorial;
   }
 
+  // Admin: every tutorial, drafts included
+  async function listAllTutorials({ status, ...filters }) {
+    return listTutorials(filters, { status });
+  }
+
+  async function getAnyTutorialById(id) {
+    const tutorial = await prisma.tutorial.findUnique({ where: { id } });
+    if (!tutorial) throw new AppError(404, 'Tutorial was not found');
+    return tutorial;
+  }
+
   async function getTutorialBySlug(slug) {
     const tutorial = await prisma.tutorial.findFirst({ where: { slug, isPublished: true } });
     if (!tutorial) throw new AppError(404, 'Tutorial was not found');
@@ -64,7 +78,7 @@ function createTutorialService({ prisma }) {
     await prisma.tutorial.delete({ where: { id } });
   }
 
-  return { listTutorials, listTutorialsByProduct, getTutorialById, getTutorialBySlug, createTutorial, updateTutorial, deleteTutorial };
+  return { listTutorials, listAllTutorials, getAnyTutorialById, listTutorialsByProduct, getTutorialById, getTutorialBySlug, createTutorial, updateTutorial, deleteTutorial };
 }
 
 module.exports = { createTutorialService };

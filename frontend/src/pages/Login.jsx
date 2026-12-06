@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { isMock } from '../api';
 
-export default function Login() {
+// /login and /register share this page; `initialMode` picks the form shown first.
+export default function Login({ initialMode = 'signin' }) {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const from = useLocation().state?.from || '/';
-  const [mode, setMode] = useState('signin');
+  const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +52,14 @@ export default function Login() {
         <button className="btn btn-yellow btn-block" disabled={busy}>{busy ? 'Please wait…' : creating ? 'Create your account' : 'Sign in'}</button>
         {isMock && !creating && <p className="hint">Demo account: demo@mqtt.dev / demo1234</p>}
       </form>
-      <button className="btn btn-light auth-switch" onClick={() => { setMode(creating ? 'signin' : 'signup'); setError(''); }}>
+      <button
+        className="btn btn-light auth-switch"
+        onClick={() => {
+          setMode(creating ? 'signin' : 'signup');
+          setError('');
+          navigate(creating ? '/login' : '/register', { replace: true, state: { from } });
+        }}
+      >
         {creating ? 'Already have an account? Sign in' : 'New to mQTT? Create your account'}
       </button>
     </div>

@@ -10,6 +10,10 @@ import Tutorials from './pages/Tutorials.jsx';
 import TutorialDetail from './pages/TutorialDetail.jsx';
 import AdminProducts from './pages/AdminProducts.jsx';
 import AdminProductForm from './components/AdminProductForm.jsx';
+import AdminOrders from './pages/AdminOrders.jsx';
+import AdminTutorials from './pages/AdminTutorials.jsx';
+import AdminTutorialForm from './pages/AdminTutorialForm.jsx';
+import Profile from './pages/Profile.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function RequireAuth({ children }) {
@@ -38,12 +42,18 @@ export default function App() {
           <Route path="/tutorials" element={<Tutorials />} />
           <Route path="/tutorials/:slug" element={<TutorialDetail />} />
           <Route path="/cart" element={<Cart />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login key="signin" />} />
+          <Route path="/register" element={<Login key="signup" initialMode="signup" />} />
+          <Route path="/account" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/orders" element={<RequireAuth><Orders /></RequireAuth>} />
           <Route path="/admin/products" element={<RequireAdmin><AdminProducts /></RequireAdmin>} />
           <Route path="/admin/products/new" element={<RequireAdmin><AdminProductForm /></RequireAdmin>} />
           <Route path="/admin/products/:id/edit" element={<RequireAdmin><AdminProductForm /></RequireAdmin>} />
+          <Route path="/admin/orders" element={<RequireAdmin><AdminOrders /></RequireAdmin>} />
+          <Route path="/admin/tutorials" element={<RequireAdmin><AdminTutorials /></RequireAdmin>} />
+          <Route path="/admin/tutorials/new" element={<RequireAdmin><AdminTutorialForm /></RequireAdmin>} />
+          <Route path="/admin/tutorials/:id/edit" element={<RequireAdmin><AdminTutorialForm /></RequireAdmin>} />
           <Route path="*" element={<p className="state">Page not found.</p>} />
         </Routes>
       </main>

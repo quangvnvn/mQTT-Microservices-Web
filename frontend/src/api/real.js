@@ -166,3 +166,56 @@ export const removeCartItem = (itemId) => request(`/cart/items/${itemId}`, { met
 export const createOrder = (shipping) => request('/orders', { method: 'POST', body: shipping });
 export const listOrders = async () => toList(await request('/orders?limit=50'));
 export const cancelOrder = (id) => request(`/orders/${id}/cancel`, { method: 'PATCH' });
+// ---- profile (user-service PATCH /users/me accepts fullName, phone, avatarUrl) ----
+export const updateMe = async ({ name, phone, avatarUrl }) =>
+  toUser(unwrap(await request('/users/me', {
+    method: 'PATCH',
+    body: { fullName: name.trim(), phone: phone.trim() || null, avatarUrl: avatarUrl.trim() || null },
+  })));
+
+// ---- order admin (ADMIN token only) ----
+export const listAllOrders = async ({ status, userId, page = 1, limit = 20 } = {}) => {
+  const params = new URLSearchParams({ page: String(page), limit: String(Math.min(limit, 50)) });
+  if (status) params.set('status', status);
+  if (userId) params.set('userId', userId);
+  const data = await request(`/orders/all?${params}`);
+  const items = toList(data);
+  return { items, pagination: data?.pagination ?? { page, limit, total: items.length, totalPages: 1 } };
+};
+export const updateOrderStatus = (id, status) =>
+  request(`/orders/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } });
+
+// ---- tutorial admin (ADMIN token only; these include unpublished drafts) ----
+export const adminListTutorials = async ({ q, status = 'all', page = 1, limit = 20 } = {}) => {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit), status, sortBy: 'updatedAt', sortOrder: 'desc' });
+  if (q) params.set('search', q);
+  const data = await request(`/tutorials/admin/all?${params}`);
+  const items = toList(data);
+  return { items, pagination: data?.pagination ?? { page, limit, total: items.length, totalPages: 1 } };
+};
+export const adminGetTutorial = (id) => request(`/tutorials/admin/${encodeURIComponent(id)}`);
+
+// Empty optional fields are sent as null: the backend validates e.g. productId as a UUID
+const toTutorialPayload = (f) => {
+  const opt = (v) => (String(v ?? '').trim() ? String(v).trim() : null);
+  return {
+    title: f.title.trim(),
+    ...(f.slug.trim() ? { slug: f.slug.trim() } : {}),
+    excerpt: opt(f.excerpt),
+    content: f.content.trim(),
+    imageUrl: opt(f.imageUrl),
+    videoUrl: opt(f.videoUrl),
+    productId: opt(f.productId),
+    category: opt(f.category),
+    difficulty: opt(f.difficulty),
+    readTime: Number(f.readTime) || 0,
+    authorName: opt(f.authorName),
+    isPublished: Boolean(f.isPublished),
+  };
+};
+export const createTutorial = (form) => request('/tutorials', { method: 'POST', body: toTutorialPayload(form) });
+export const updateTutorial = (id, form) =>
+  request(`/tutorials/${encodeURIComponent(id)}`, { method: 'PATCH', body: toTutorialPayload(form) });
+export const setTutorialPublished = (id, isPublished) =>
+  request(`/tutorials/${encodeURIComponent(id)}`, { method: 'PATCH', body: { isPublished } });
+export const deleteTutorial = (id) => request(`/tutorials/${encodeURIComponent(id)}`, { method: 'DELETE' });

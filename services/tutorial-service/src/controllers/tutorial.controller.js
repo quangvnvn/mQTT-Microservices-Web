@@ -1,5 +1,6 @@
 const {
   listTutorialsQuerySchema,
+  adminListTutorialsQuerySchema,
   createTutorialSchema,
   updateTutorialSchema,
 } = require('../validators/tutorial.schema');
@@ -12,6 +13,14 @@ function createTutorialController(tutorialService) {
       const filters = listTutorialsQuerySchema.parse(req.query);
       const result = await tutorialService.listTutorials(filters);
       res.json({ data: result.items, items: result.items, pagination: result.pagination });
+    }),
+    listAll: asyncHandler(async (req, res) => {
+      const filters = adminListTutorialsQuerySchema.parse(req.query);
+      const result = await tutorialService.listAllTutorials(filters);
+      res.json({ data: result.items, items: result.items, pagination: result.pagination });
+    }),
+    getAny: asyncHandler(async (req, res) => {
+      res.json(await tutorialService.getAnyTutorialById(req.params.id));
     }),
     getOne: asyncHandler(async (req, res) => {
       res.json(await tutorialService.getTutorialById(req.params.id));

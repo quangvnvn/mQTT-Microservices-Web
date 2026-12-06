@@ -18,6 +18,8 @@ Microservice quản lý bài hướng dẫn kỹ thuật IoT. Service sở hữu
 | GET | `/api/tutorials/:id` | Public | Chi tiết theo UUID |
 | GET | `/api/tutorials/slug/:slug` | Public | Chi tiết theo slug |
 | GET | `/api/tutorials/product/:productId` | Public | Tutorial đã xuất bản theo sản phẩm |
+| GET | `/api/tutorials/admin/all` | Admin | Mọi bài kể cả bản nháp; thêm `status` = `all` / `published` / `draft` |
+| GET | `/api/tutorials/admin/:id` | Admin | Chi tiết kể cả bản nháp |
 | POST | `/api/tutorials` | Admin | Tạo bài viết |
 | PATCH | `/api/tutorials/:id` | Admin | Cập nhật bài viết |
 | DELETE | `/api/tutorials/:id` | Admin | Xóa bài viết |

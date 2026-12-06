@@ -69,4 +69,14 @@ const listTutorialsQuerySchema = z.object({
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
 });
 
-module.exports = { createTutorialSchema, updateTutorialSchema, listTutorialsQuerySchema };
+// Admin list: same filters plus the publication status (default: everything)
+const adminListTutorialsQuerySchema = listTutorialsQuerySchema.extend({
+  status: z.enum(['all', 'published', 'draft']).default('all'),
+});
+
+module.exports = {
+  createTutorialSchema,
+  updateTutorialSchema,
+  listTutorialsQuerySchema,
+  adminListTutorialsQuerySchema,
+};
