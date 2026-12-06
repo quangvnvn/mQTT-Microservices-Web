@@ -243,12 +243,50 @@ export async function cancelOrder(id) {
   await delay();
   const user = currentUser();
   const orders = read('mqtt_mock_orders', []);
-  const order = orders.find((o) => o.id === id && o.userId === user.id);
+  const order = orders.find((o) => o.id === id && (o.userId === user.id || user.role === 'admin'));
   if (!order) throw fail('Order not found', 404);
   if (!['PENDING', 'PAYMENT_FAILED', 'PAID'].includes(order.status)) {
     throw fail(`Orders with status ${order.status} cannot be cancelled`, 409);
   }
   order.status = 'CANCELLED';
+  write('mqtt_mock_orders', orders);
+  return order;
+}
+// ---- profile ----
+export async function updateMe({ name, phone, avatarUrl }) {
+  await delay();
+  const me = currentUser();
+  const list = users().map((u) =>
+    u.id === me.id ? { ...u, name: name.trim(), phone: phone.trim() || null, avatarUrl: avatarUrl.trim() || null } : u,
+  );
+  write('mqtt_mock_users', list);
+  return publicUser(list.find((u) => u.id === me.id));
+}
+
+// ---- order admin (mirrors order-service: GET /orders/all, PATCH /orders/:id/status) ----
+const requireAdminUser = () => {
+  const u = currentUser();
+  if (u.role !== 'admin') throw fail('Admin role required', 403);
+  return u;
+};
+export async function listAllOrders({ status, userId, page = 1, limit = 20 } = {}) {
+  await delay();
+  requireAdminUser();
+  const all = read('mqtt_mock_orders', []).filter(
+    (o) => (!status || o.status === status) && (!userId || o.userId === userId),
+  );
+  const items = all.slice((page - 1) * limit, page * limit);
+  return { items, pagination: { page, limit, total: all.length, totalPages: Math.max(1, Math.ceil(all.length / limit)) } };
+}
+const NEXT_FROM = { SHIPPED: 'PAID', DELIVERED: 'SHIPPED' };
+export async function updateOrderStatus(id, status) {
+  await delay();
+  requireAdminUser();
+  const orders = read('mqtt_mock_orders', []);
+  const order = orders.find((o) => o.id === id);
+  if (!order) throw fail('Order not found', 404);
+  if (NEXT_FROM[status] !== order.status) throw fail(`Cannot change status from ${order.status} to ${status}`, 409);
+  order.status = status;
   write('mqtt_mock_orders', orders);
   return order;
 }

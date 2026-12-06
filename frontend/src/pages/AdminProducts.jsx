@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../api';
 import ProductImage from '../components/ProductImage.jsx';
 import Pagination from '../components/Pagination.jsx';
+import AdminNav from '../components/AdminNav.jsx';
 import { categoryOf, formatPrice } from '../utils/format.js';
 
 const PAGE_SIZE = 10;
@@ -41,6 +42,7 @@ export default function AdminProducts() {
 
   return (
     <div className="admin">
+      <AdminNav />
       <div className="admin-head">
         <h1>Manage products</h1>
         <Link to="/admin/products/new" className="btn btn-yellow">+ Add product</Link>

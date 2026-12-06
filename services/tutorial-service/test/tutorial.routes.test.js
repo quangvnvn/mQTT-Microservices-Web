@@ -1,10 +1,12 @@
+// Must be set before src/config/env.js is first required (through src/app)
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const { createApp } = require('../src/app');
 
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 const env = require('../src/config/env');
 const tutorial = {
   id: 'a7f398af-bb96-4fa2-bb29-d76973e86f69',
@@ -14,8 +16,13 @@ const tutorial = {
   isPublished: true,
 };
 
-function buildApp() {
+function buildApp(calls = {}) {
   const tutorialService = {
+    listAllTutorials: async (filters) => {
+      calls.listAll = filters;
+      return { items: [{ ...tutorial, isPublished: false }], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } };
+    },
+    getAnyTutorialById: async (id) => ({ ...tutorial, id, isPublished: false }),
     listTutorials: async () => ({ items: [tutorial], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } }),
     listTutorialsByProduct: async () => ({ items: [tutorial], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } }),
     getTutorialById: async () => tutorial,
@@ -63,4 +70,33 @@ test('validates tutorial input', async () => {
     .send({ title: '', content: '' });
   assert.equal(response.status, 400);
   assert.equal(response.body.message, 'Validation failed');
+});
+
+test('admin list includes drafts and filters by status', async () => {
+  const calls = {};
+  const app = buildApp(calls);
+  const anon = await request(app).get('/api/tutorials/admin/all');
+  assert.equal(anon.status, 401);
+  const user = await request(app)
+    .get('/api/tutorials/admin/all')
+    .set('Authorization', `Bearer ${jwt.sign({ sub: 'u1', role: 'user' }, env.jwtSecret)}`);
+  assert.equal(user.status, 403);
+
+  const all = await request(app).get('/api/tutorials/admin/all').set('Authorization', `Bearer ${adminToken()}`);
+  assert.equal(all.status, 200);
+  assert.equal(calls.listAll.status, 'all');
+  assert.equal(all.body.data[0].isPublished, false);
+
+  await request(app).get('/api/tutorials/admin/all?status=draft').set('Authorization', `Bearer ${adminToken()}`);
+  assert.equal(calls.listAll.status, 'draft');
+  const bad = await request(app).get('/api/tutorials/admin/all?status=nope').set('Authorization', `Bearer ${adminToken()}`);
+  assert.equal(bad.status, 400);
+});
+
+test('admin can read a draft by id', async () => {
+  const response = await request(buildApp())
+    .get(`/api/tutorials/admin/${tutorial.id}`)
+    .set('Authorization', `Bearer ${adminToken()}`);
+  assert.equal(response.status, 200);
+  assert.equal(response.body.isPublished, false);
 });

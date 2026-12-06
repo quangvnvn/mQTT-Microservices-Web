@@ -7,6 +7,9 @@ function createTutorialRouter(tutorialService) {
   const ctrl = createTutorialController(tutorialService);
 
   router.get('/', ctrl.list);
+  // Admin views include unpublished drafts
+  router.get('/admin/all', requireAdmin, ctrl.listAll);
+  router.get('/admin/:id', requireAdmin, ctrl.getAny);
   router.get('/product/:productId', ctrl.listByProduct);
   router.get('/slug/:slug', ctrl.getBySlug);
   router.get('/:id', ctrl.getOne);

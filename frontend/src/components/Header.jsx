@@ -42,14 +42,17 @@ export default function Header() {
 
         {user ? (
           <div className="navitem">
-            <small>Hello, {user.name?.split(' ')[0] || 'there'}</small>
+            <Link to="/account" className="navlink"><small>Hello, {user.name?.split(' ')[0] || 'there'}</small> <b>Account</b></Link>
             <button className="linkbtn" onClick={() => { signOut(); navigate('/'); }}>Sign out</button>
           </div>
         ) : (
-          <Link to="/login" className="navitem"><small>Hello, sign in</small><b>Account</b></Link>
+          <div className="navitem">
+            <Link to="/login" className="navlink"><small>Hello, sign in</small> <b>Account</b></Link>
+            <Link to="/register" className="navlink"><small>New customer? Start here</small></Link>
+          </div>
         )}
         {user?.role === 'admin' && (
-          <Link to="/admin/products" className="navitem"><small>Admin</small><b>Products</b></Link>
+          <Link to="/admin/products" className="navitem"><small>Admin</small><b>Dashboard</b></Link>
         )}
         <Link to="/orders" className="navitem"><small>Returns</small><b>& Orders</b></Link>
         <Link to="/cart" className="cartlink" aria-label={`Cart, ${count} items`}>

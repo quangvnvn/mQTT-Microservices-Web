@@ -11,3 +11,6 @@ export const categoryOf = (p) => p?.category?.name ?? p?.category ?? '';
 export const emojiOf = (p) => EMOJI[categoryOf(p)] ?? '📦';
 
 export const stars = (r) => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
+
+// Tutorial topics (tutorial.category) shown as filters on /tutorials and suggested in the admin form
+export const TUTORIAL_TOPICS = ['ESP32', 'Arduino', 'Cảm biến', 'Điều khiển', 'Không dây', 'Hiển thị', 'STM32 & Pico'];

@@ -3,9 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import Pagination from '../components/Pagination.jsx';
 import { youtubeThumb } from '../components/YouTubeEmbed.jsx';
+import { TUTORIAL_TOPICS } from '../utils/format.js';
 import '../starter.css';
 
-const TOPICS = ['ESP32', 'Arduino', 'Cảm biến', 'Điều khiển', 'Không dây', 'Hiển thị', 'STM32 & Pico'];
+const TOPICS = TUTORIAL_TOPICS;
 const PAGE_SIZE = 9;
 
 export default function Tutorials() {
